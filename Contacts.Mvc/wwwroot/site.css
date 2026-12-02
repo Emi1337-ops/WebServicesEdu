@@ -10,6 +10,8 @@ a { color: #145858; }
 .wrap { max-width: 64rem; padding-inline: 1.25rem; margin-inline: auto; }
 .topbar { background: #163f41; padding-block: .9rem; }
 .topbar a { color: white; text-decoration: none; font-weight: 650; }
+.topbar .account-name { color: white; }
+.topbar form { margin: 0; }
 main { padding-block: 2rem; }
 h1 { margin: 0 0 1.25rem; line-height: 1.2; }
 .toolbar, .actions, .heading, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }

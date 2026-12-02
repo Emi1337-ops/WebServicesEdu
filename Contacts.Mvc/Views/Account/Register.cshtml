@@ -1,0 +1,14 @@
+@model RegisterForm
+@{
+    ViewData["Title"] = "Регистрация";
+}
+<h1>Регистрация</h1>
+<form method="post" asp-antiforgery="true" class="editor">
+    <div asp-validation-summary="All"></div>
+    <label>E-mail <input asp-for="Email" type="email" autocomplete="username" required /></label>
+    <label>Пароль <input asp-for="Password" autocomplete="new-password" required /></label>
+    <div class="actions">
+        <button type="submit">Зарегистрироваться</button>
+        <a asp-action="Login">Вход</a>
+    </div>
+</form>
