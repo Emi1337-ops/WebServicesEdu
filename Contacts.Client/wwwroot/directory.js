@@ -100,5 +100,26 @@ function mountDirectory(section, endpoint, columns, singular, afterChange = asyn
     return () => run(load);
 }
 
-const loadGroups = mountDirectory(document.querySelector("#groups"), "/api/groups", ["name"], "группу");
+const contacts = document.querySelector("#contacts");
+const loadContacts = mountDirectory(contacts, "/api/contacts", ["name", "phone", "groupName"], "контакт");
+const loadGroups = mountDirectory(document.querySelector("#groups"), "/api/groups", ["name"], "группу", async () => {
+    await refreshGroupOptions();
+    await loadContacts();
+});
+
+async function refreshGroupOptions() {
+    const groups = await request("/api/groups");
+    for (const select of contacts.querySelectorAll('select[name="groupId"]')) {
+        const selected = select.value;
+        select.replaceChildren(select.options[0], ...groups.map(group => new Option(group.name, group.id)));
+        select.value = groups.some(group => String(group.id) === selected) ? selected : "";
+    }
+}
+
 loadGroups();
+loadContacts();
+refreshGroupOptions().catch(error => {
+    const status = contacts.querySelector(".status");
+    status.textContent = error.message;
+    status.dataset.error = "true";
+});
