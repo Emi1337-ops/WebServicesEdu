@@ -56,6 +56,8 @@ public sealed class ContactsController(DirectoryDbContext db) : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Edit(int id, ContactInput input, CancellationToken cancellationToken)
     {
+        if (!await db.Groups.AnyAsync(group => group.Id == input.GroupId, cancellationToken)) return InvalidGroup();
+
         var name = input.Name.Trim();
         var phone = input.Phone.Trim();
         try
