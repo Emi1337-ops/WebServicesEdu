@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Contacts.Mvc.Controllers;
 
+[AutoValidateAntiforgeryToken]
 public sealed class ContactsController(ContactsDbContext db) : Controller
 {
     [HttpGet]
@@ -20,6 +21,72 @@ public sealed class ContactsController(ContactsDbContext db) : Controller
         var contacts = await query.OrderBy(contact => contact.Name).ThenBy(contact => contact.Id)
             .ToListAsync(cancellationToken);
         return View(new ContactList(contacts, groups, groupId));
+    }
+
+    [HttpGet]
+    public Task<IActionResult> Create(CancellationToken cancellationToken) =>
+        EditorAsync(new ContactForm(), "Добавление контакта", cancellationToken);
+
+    [HttpPost]
+    public async Task<IActionResult> Create(ContactForm form, CancellationToken cancellationToken)
+    {
+        await ValidateGroupAsync(form, cancellationToken);
+        if (!ModelState.IsValid)
+        {
+            return await EditorAsync(form, "Добавление контакта", cancellationToken);
+        }
+
+        var contact = new Contact();
+        form.ApplyTo(contact);
+        db.Contacts.Add(contact);
+        await db.SaveChangesAsync(cancellationToken);
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    {
+        var contact = await db.Contacts.FindAsync([id], cancellationToken);
+        if (contact is null) return NotFound();
+
+        return await EditorAsync(new ContactForm
+        {
+            Name = contact.Name,
+            Phone = contact.Phone,
+            GroupId = contact.GroupId
+        }, "Редактирование контакта", cancellationToken);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, ContactForm form, CancellationToken cancellationToken)
+    {
+        var contact = await db.Contacts.FindAsync([id], cancellationToken);
+        if (contact is null) return NotFound();
+
+        await ValidateGroupAsync(form, cancellationToken);
+        if (!ModelState.IsValid)
+        {
+            return await EditorAsync(form, "Редактирование контакта", cancellationToken);
+        }
+
+        form.ApplyTo(contact);
+        await db.SaveChangesAsync(cancellationToken);
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<IActionResult> EditorAsync(ContactForm form, string title, CancellationToken cancellationToken)
+    {
+        ViewData["Title"] = title;
+        ViewData["Groups"] = await GetGroupsAsync(cancellationToken);
+        return View("Editor", form);
+    }
+
+    private async Task ValidateGroupAsync(ContactForm form, CancellationToken cancellationToken)
+    {
+        if (form.GroupId.HasValue && !await db.Groups.AnyAsync(group => group.Id == form.GroupId, cancellationToken))
+        {
+            ModelState.AddModelError(nameof(form.GroupId), "Выберите существующую группу.");
+        }
     }
 
     private Task<List<Group>> GetGroupsAsync(CancellationToken cancellationToken) =>

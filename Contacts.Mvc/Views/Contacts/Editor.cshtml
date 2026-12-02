@@ -1,0 +1,26 @@
+@model ContactForm
+<h1>@ViewData["Title"]</h1>
+<form method="post" asp-antiforgery="true" class="editor">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div>
+        <label>Имя <input asp-for="Name" required maxlength="100" /></label>
+        <span asp-validation-for="Name"></span>
+    </div>
+    <div>
+        <label>Телефон <input asp-for="Phone" type="tel" required maxlength="40" /></label>
+        <span asp-validation-for="Phone"></span>
+    </div>
+    <div>
+        <label>
+            Группа
+            <select asp-for="GroupId" asp-items="@(new SelectList((IEnumerable<Group>)ViewData["Groups"]!, "Id", "Name"))" required>
+                <option value="">Выберите группу</option>
+            </select>
+        </label>
+        <span asp-validation-for="GroupId"></span>
+    </div>
+    <div class="actions">
+        <button type="submit">Сохранить</button>
+        <a asp-action="Index">Отмена</a>
+    </div>
+</form>
