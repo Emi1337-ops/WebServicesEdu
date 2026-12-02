@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Контакты</title>
+    <link rel="stylesheet" href="~/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topbar">
+        <nav class="wrap"><a asp-controller="Contacts" asp-action="Index">Контакты</a></nav>
+    </header>
+    <main class="wrap">
+        @RenderBody()
+    </main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+@model ContactList
+@{
+    ViewData["Title"] = "Список контактов";
+}
+<h1>Список контактов</h1>
+<form method="get" class="toolbar">
+    <label for="groupId">Группа</label>
+    <select id="groupId" name="groupId" asp-for="GroupId" asp-items="@(new SelectList(Model.Groups, "Id", "Name"))">
+        <option value="">Все группы</option>
+    </select>
+    <button type="submit">Показать</button>
+</form>
+@if (Model.Contacts.Count == 0)
+{
+    <p class="empty">В этой выборке пока нет контактов.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th scope="col">Имя</th><th scope="col">Телефон</th><th scope="col">Группа</th></tr></thead>
+            <tbody>
+            @foreach (var contact in Model.Contacts)
+            {
+                <tr>
+                    <th scope="row">@contact.Name</th>
+                    <td>@contact.Phone</td>
+                    <td>@contact.Group.Name</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
