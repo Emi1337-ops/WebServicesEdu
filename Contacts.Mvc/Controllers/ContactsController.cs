@@ -74,6 +74,20 @@ public sealed class ContactsController(ContactsDbContext db) : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var contact = await db.Contacts.AsNoTracking().SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+        return contact is null ? NotFound() : View(contact);
+    }
+
+    [HttpPost, ActionName(nameof(Delete))]
+    public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
+    {
+        var count = await db.Contacts.Where(contact => contact.Id == id).ExecuteDeleteAsync(cancellationToken);
+        return count == 0 ? NotFound() : RedirectToAction(nameof(Index));
+    }
+
     private async Task<IActionResult> EditorAsync(ContactForm form, string title, CancellationToken cancellationToken)
     {
         ViewData["Title"] = title;

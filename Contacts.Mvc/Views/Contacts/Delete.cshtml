@@ -1,0 +1,10 @@
+@model Contact
+@{
+    ViewData["Title"] = "Удаление контакта";
+}
+<h1>Удаление контакта</h1>
+<p>Удалить контакт «@Model.Name»?</p>
+<form method="post" asp-antiforgery="true" class="actions">
+    <button class="danger" type="submit">Удалить</button>
+    <a asp-action="Index">Отмена</a>
+</form>
