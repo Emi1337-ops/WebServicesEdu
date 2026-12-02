@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Contacts.Api/Contacts.Api.csproj" />
+  <Project Path="Contacts.Client/Contacts.Client.csproj" />
+</Solution>
