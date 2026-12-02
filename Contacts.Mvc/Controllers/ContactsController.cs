@@ -1,5 +1,7 @@
 using Contacts.Mvc.Data;
 using Contacts.Mvc.Models;
+using Contacts.Mvc.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,11 +25,11 @@ public sealed class ContactsController(ContactsDbContext db) : Controller
         return View(new ContactList(contacts, groups, groupId));
     }
 
-    [HttpGet]
+    [HttpGet, Authorize(Roles = RoleSetup.User)]
     public Task<IActionResult> Create(CancellationToken cancellationToken) =>
         EditorAsync(new ContactForm(), "Добавление контакта", cancellationToken);
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = RoleSetup.User)]
     public async Task<IActionResult> Create(ContactForm form, CancellationToken cancellationToken)
     {
         await ValidateGroupAsync(form, cancellationToken);
@@ -43,7 +45,7 @@ public sealed class ContactsController(ContactsDbContext db) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpGet]
+    [HttpGet, Authorize(Roles = RoleSetup.User)]
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         var contact = await db.Contacts.FindAsync([id], cancellationToken);
@@ -57,7 +59,7 @@ public sealed class ContactsController(ContactsDbContext db) : Controller
         }, "Редактирование контакта", cancellationToken);
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = RoleSetup.User)]
     public async Task<IActionResult> Edit(int id, ContactForm form, CancellationToken cancellationToken)
     {
         var contact = await db.Contacts.FindAsync([id], cancellationToken);
@@ -74,14 +76,14 @@ public sealed class ContactsController(ContactsDbContext db) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpGet]
+    [HttpGet, Authorize(Roles = RoleSetup.Administrator)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var contact = await db.Contacts.AsNoTracking().SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
         return contact is null ? NotFound() : View(contact);
     }
 
-    [HttpPost, ActionName(nameof(Delete))]
+    [HttpPost, ActionName(nameof(Delete)), Authorize(Roles = RoleSetup.Administrator)]
     public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
     {
         var count = await db.Contacts.Where(contact => contact.Id == id).ExecuteDeleteAsync(cancellationToken);
