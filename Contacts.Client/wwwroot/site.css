@@ -46,4 +46,5 @@ thead { background: #e2eeeb; }
 .messages p { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .messages small { color: #415e61; }
 .messages small time { margin-left: .5rem; }
+.remove-message { margin-top: .5rem; }
 textarea { width: 100%; resize: vertical; }

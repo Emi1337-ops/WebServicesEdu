@@ -25,6 +25,7 @@ connection.on("OnlineUsersChanged", users => {
     recipients.value = available.some(user => user.id === selected) ? selected : "";
 });
 connection.on("MessageReceived", message => applyChange(() => messages.set(message.id, message)));
+connection.on("MessageDeleted", id => applyChange(() => messages.delete(id)));
 connection.onreconnecting(() => {
     onlineCount.textContent = "—";
     announce("Переподключение к чату…");
@@ -53,6 +54,22 @@ function renderList(list, entries) {
         const text = document.createElement("p");
         text.textContent = message.text;
         item.append(metadata, text);
+        if (session?.isAdministrator) {
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "secondary remove-message";
+            remove.textContent = "Удалить";
+            remove.addEventListener("click", async () => {
+                if (!window.confirm("Удалить сообщение?")) return;
+                try {
+                    await connection.invoke("DeleteMessage", message.id);
+                    announce("");
+                } catch (error) {
+                    announce(error.message, true);
+                }
+            });
+            item.append(remove);
+        }
         return item;
     });
     list.replaceChildren(...items);
