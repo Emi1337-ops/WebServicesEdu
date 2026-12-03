@@ -1,3 +1,5 @@
+using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using Contacts.Mvc.Data;
 using Contacts.Mvc.Models;
 using Contacts.Mvc.Security;
@@ -8,12 +10,12 @@ using Microsoft.EntityFrameworkCore;
 namespace Contacts.Mvc.Controllers;
 
 [AutoValidateAntiforgeryToken]
-public sealed class ContactsController(ContactsDbContext db) : Controller
+public sealed class ContactsController(ContactsDbContext db, IMapper mapper) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(int? groupId, CancellationToken cancellationToken)
     {
-        IQueryable<Contact> query = db.Contacts.AsNoTracking().Include(contact => contact.Group);
+        IQueryable<Contact> query = db.Contacts.AsNoTracking();
         if (groupId.HasValue)
         {
             query = query.Where(contact => contact.GroupId == groupId);
@@ -21,6 +23,7 @@ public sealed class ContactsController(ContactsDbContext db) : Controller
 
         var groups = await GetGroupsAsync(cancellationToken);
         var contacts = await query.OrderBy(contact => contact.Name).ThenBy(contact => contact.Id)
+            .ProjectTo<ContactRow>(mapper.ConfigurationProvider)
             .ToListAsync(cancellationToken);
         return View(new ContactList(contacts, groups, groupId));
     }
