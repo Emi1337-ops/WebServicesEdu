@@ -1,6 +1,8 @@
 using Contacts.Api.Chat;
 using Contacts.Api.Data;
 using Contacts.Api.Security;
+using Hangfire;
+using Hangfire.Storage.SQLite;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +24,12 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<ChatPresence>();
+var jobsDatabase = Path.GetFullPath(builder.Configuration["Jobs:DatabasePath"] ?? "App_Data/hangfire.db",
+    builder.Environment.ContentRootPath);
+Directory.CreateDirectory(Path.GetDirectoryName(jobsDatabase)!);
+builder.Services.AddHangfire(configuration => configuration.UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings().UseSQLiteStorage(jobsDatabase));
+builder.Services.AddHangfireServer();
 
 var app = builder.Build();
 
@@ -40,6 +48,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+if (app.Environment.IsDevelopment())
+{
+    app.UseHangfireDashboard();
+}
 app.MapControllers();
 app.MapHub<ChatHub>("/hubs/chat");
 
