@@ -1,10 +1,12 @@
 using Contacts.Mvc.Data;
+using Contacts.Mvc.Mapping;
 using Contacts.Mvc.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
+builder.Services.AddAutoMapper(_ => { }, typeof(ContactsMappingProfile));
 builder.Services.AddDbContext<ContactsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Contacts")));
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options => options.User.RequireUniqueEmail = true)
