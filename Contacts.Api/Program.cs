@@ -1,3 +1,4 @@
+using Contacts.Api.Chat;
 using Contacts.Api.Data;
 using Contacts.Api.Security;
 using Microsoft.AspNetCore.Identity;
@@ -11,7 +12,7 @@ builder.Services.AddDbContext<DirectoryDbContext>(options =>
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 {
     options.User.RequireUniqueEmail = true;
-    options.User.AllowedUserNameCharacters = null;
+    options.User.AllowedUserNameCharacters = string.Empty;
 }).AddEntityFrameworkStores<DirectoryDbContext>();
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -19,6 +20,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<ChatPresence>();
 
 var app = builder.Build();
 
@@ -38,5 +41,6 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<ChatHub>("/hubs/chat");
 
 app.Run();

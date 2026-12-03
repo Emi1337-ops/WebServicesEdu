@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Чат</title>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="/vendor/signalr/signalr.min.js"></script>
+  <script type="module" src="/chat.js"></script>
+</head>
+<body>
+  <header class="topbar"><nav class="wrap">
+    <a class="brand" href="/">Контакты</a>
+    <a aria-current="page" href="/chat.html">Чат</a>
+  </nav></header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>Чат</h1>
+      <p>Пользователей онлайн <strong id="online-count">—</strong></p>
+    </div>
+    <div id="account" hidden>
+      <div id="guest-actions" class="actions">
+        <button type="button" class="secondary" data-account-form="login">Вход</button>
+        <button type="button" class="secondary" data-account-form="register">Регистрация</button>
+      </div>
+      <form class="editor" id="login" hidden>
+        <h2>Вход</h2>
+        <label>E-mail <input type="email" name="email" autocomplete="username" required></label>
+        <label>Пароль <input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit">Войти</button>
+      </form>
+      <form class="editor" id="register" hidden>
+        <h2>Регистрация</h2>
+        <label>Имя <input name="name" autocomplete="nickname" required maxlength="60"></label>
+        <label>E-mail <input type="email" name="email" autocomplete="username" required></label>
+        <label>Пароль <input type="password" name="password" autocomplete="new-password" required></label>
+        <button type="submit">Зарегистрироваться</button>
+      </form>
+      <div id="member-actions" class="actions" hidden>
+        <span id="display-name"></span>
+        <button type="button" id="logout" class="secondary">Выйти</button>
+      </div>
+    </div>
+    <p id="chat-status" role="status" class="status"></p>
+  </main>
+</body>
+</html>
