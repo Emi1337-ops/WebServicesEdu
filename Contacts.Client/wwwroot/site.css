@@ -19,7 +19,7 @@ nav, .heading, .filter, .actions { display: flex; flex-wrap: wrap; align-items: 
 .heading { justify-content: space-between; margin-bottom: 1rem; }
 .filter { margin-bottom: 1rem; }
 .filter label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-button, .button, input, select {
+button, .button, input, select, textarea {
     border: 1px solid #819a9b;
     border-radius: .4rem;
     padding: .5rem .75rem;
@@ -39,3 +39,11 @@ th, td { padding: .75rem; text-align: left; border-bottom: 1px solid #d5e0df; }
 thead { background: #e2eeeb; }
 .status:empty { display: none; }
 .status[data-error="true"] { color: #8e232c; }
+.chat-panel { margin-top: 1.5rem; }
+.messages { padding: .5rem 1rem; min-height: 7rem; max-height: 24rem; overflow: auto; background: white; list-style: none; }
+.messages li { padding-block: .5rem; border-bottom: 1px solid #d5e0df; }
+.messages li:last-child { border-bottom: 0; }
+.messages p { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.messages small { color: #415e61; }
+.messages small time { margin-left: .5rem; }
+textarea { width: 100%; resize: vertical; }

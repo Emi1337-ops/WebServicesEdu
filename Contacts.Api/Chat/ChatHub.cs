@@ -1,4 +1,8 @@
+using Contacts.Api.Contracts;
+using Contacts.Api.Data;
+using Contacts.Api.Models;
 using Contacts.Api.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Contacts.Api.Chat;
@@ -7,9 +11,10 @@ public interface IChatClient
 {
     Task OnlineCountChanged(int count);
     Task OnlineUsersChanged(IReadOnlyList<OnlineUser> users);
+    Task MessageReceived(ChatMessageResponse message);
 }
 
-public sealed class ChatHub(ChatPresence presence) : Hub<IChatClient>
+public sealed class ChatHub(ChatPresence presence, DirectoryDbContext db) : Hub<IChatClient>
 {
     public override async Task OnConnectedAsync()
     {
@@ -24,4 +29,31 @@ public sealed class ChatHub(ChatPresence presence) : Hub<IChatClient>
 
     public override Task OnDisconnectedAsync(Exception? exception) =>
         presence.SetAsync(Context.ConnectionId, null);
+
+    [Authorize(Roles = ChatRoles.User)]
+    public async Task SendPublic(string text)
+    {
+        var saved = await SaveMessageAsync(text);
+        await Clients.All.MessageReceived(saved);
+    }
+
+    private async Task<ChatMessageResponse> SaveMessageAsync(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || text.Trim().Length > 2000)
+        {
+            throw new HubException("Введите сообщение длиной от 1 до 2000 символов.");
+        }
+
+        var message = new ChatMessage
+        {
+            Text = text.Trim(),
+            SenderId = Context.UserIdentifier!,
+            SentAtUtc = DateTime.UtcNow
+        };
+        db.ChatMessages.Add(message);
+        await db.SaveChangesAsync(Context.ConnectionAborted);
+
+        return new ChatMessageResponse(message.Id, message.Text, message.SenderId, Context.User!.Identity!.Name!,
+            null, null, message.SentAtUtc);
+    }
 }
