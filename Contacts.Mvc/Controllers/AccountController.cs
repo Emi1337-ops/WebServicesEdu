@@ -1,3 +1,4 @@
+using AutoMapper;
 using Contacts.Mvc.Data;
 using Contacts.Mvc.Models;
 using Contacts.Mvc.Security;
@@ -11,7 +12,8 @@ namespace Contacts.Mvc.Controllers;
 public sealed class AccountController(
     ContactsDbContext db,
     UserManager<IdentityUser> users,
-    SignInManager<IdentityUser> signIn) : Controller
+    SignInManager<IdentityUser> signIn,
+    IMapper mapper) : Controller
 {
     [HttpGet]
     public IActionResult Register() => View(new RegisterForm());
@@ -22,7 +24,7 @@ public sealed class AccountController(
         if (!ModelState.IsValid) return View(form);
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var account = new IdentityUser { UserName = form.Email, Email = form.Email };
+        var account = mapper.Map<IdentityUser>(form);
         var result = await users.CreateAsync(account, form.Password);
         if (result.Succeeded)
         {
