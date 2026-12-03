@@ -37,7 +37,20 @@ public sealed class ChatHub(ChatPresence presence, DirectoryDbContext db) : Hub<
         await Clients.All.MessageReceived(saved);
     }
 
-    private async Task<ChatMessageResponse> SaveMessageAsync(string text)
+    [Authorize(Roles = ChatRoles.User)]
+    public async Task SendPrivate(string recipientId, string text)
+    {
+        var recipient = presence.FindUser(recipientId);
+        if (recipient is null || recipient.Id == Context.UserIdentifier)
+        {
+            throw new HubException("Выберите другого пользователя онлайн.");
+        }
+
+        var saved = await SaveMessageAsync(text, recipient);
+        await Clients.Users([saved.SenderId, recipient.Id]).MessageReceived(saved);
+    }
+
+    private async Task<ChatMessageResponse> SaveMessageAsync(string text, OnlineUser? recipient = null)
     {
         if (string.IsNullOrWhiteSpace(text) || text.Trim().Length > 2000)
         {
@@ -48,12 +61,13 @@ public sealed class ChatHub(ChatPresence presence, DirectoryDbContext db) : Hub<
         {
             Text = text.Trim(),
             SenderId = Context.UserIdentifier!,
+            RecipientId = recipient?.Id,
             SentAtUtc = DateTime.UtcNow
         };
         db.ChatMessages.Add(message);
         await db.SaveChangesAsync(Context.ConnectionAborted);
 
         return new ChatMessageResponse(message.Id, message.Text, message.SenderId, Context.User!.Identity!.Name!,
-            null, null, message.SentAtUtc);
+            recipient?.Id, recipient?.Name, message.SentAtUtc);
     }
 }

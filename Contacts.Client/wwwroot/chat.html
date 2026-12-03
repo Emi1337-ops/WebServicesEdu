@@ -50,6 +50,15 @@
         <button type="submit">Отправить</button>
       </form>
     </section>
+    <section class="chat-panel" id="private-panel" hidden>
+      <h2>Приватный чат</h2>
+      <ol class="messages" id="private-messages" aria-live="polite"></ol>
+      <form class="editor" id="private-send">
+        <label>Получатель онлайн <select name="recipientId" required><option value="">Выберите пользователя</option></select></label>
+        <label>Сообщение <textarea name="text" required maxlength="2000" rows="2"></textarea></label>
+        <button type="submit">Отправить</button>
+      </form>
+    </section>
   </main>
 </body>
 </html>

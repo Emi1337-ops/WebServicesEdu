@@ -11,7 +11,7 @@ public sealed class ChatPresence(IHubContext<ChatHub, IChatClient> hub)
     private readonly ConcurrentDictionary<string, OnlineUser> connections = new();
     private readonly SemaphoreSlim updates = new(1);
 
-    public bool IsOnline(string userId) => connections.Values.Any(user => user.Id == userId);
+    public OnlineUser? FindUser(string userId) => connections.Values.FirstOrDefault(user => user.Id == userId);
 
     public async Task SetAsync(string connectionId, OnlineUser? user)
     {
