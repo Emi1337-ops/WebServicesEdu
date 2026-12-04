@@ -1,5 +1,18 @@
 # WebServicesEdu
 
+## Запуск
+
+Требуется .NET 10 SDK. Каждое решение открывается и собирается отдельно.
+
+| Решение | Как запустить | Адрес |
+|---|---|---|
+| `Contacts.Mvc.slnx` · задания 1, 3, 5, 7 | `dotnet run --project Contacts.Mvc --launch-profile http` | `http://localhost:5293` |
+| `Contacts.Api.slnx` · задания 2, 4, 6 | `dotnet run --project Contacts.Api --launch-profile http`, затем в другом терминале `dotnet run --project Contacts.Client --launch-profile http` | Клиент `http://localhost:5149`, Swagger `http://localhost:5249/swagger` |
+
+Базы SQLite и таблицы создаются при запуске. Для демонстрации роли администратора задайте `Administration__Email` и `Administration__Password` в окружении нужного серверного процесса перед запуском. Остальные пользователи регистрируются в интерфейсе. В MVC можно менять порядок сортировки по имени и одновременно фильтровать список по группе.
+
+Для AutoMapper локальная проверка не требует ключа. Для использования ключа предусмотрена переменная окружения `AUTOMAPPER_LICENSE_KEY`. [Документация AutoMapper](https://docs.automapper.io/en/v17.0.0/License-configuration.html).
+
 ## Постановка задачи для чата
 
 Разработать веб-приложение с общим и приватным чатом на базе решения с REST API и отдельным клиентом.
