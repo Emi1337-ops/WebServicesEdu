@@ -1,3 +1,4 @@
+using System.Linq.Dynamic.Core;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Contacts.Mvc.Data;
@@ -13,7 +14,7 @@ namespace Contacts.Mvc.Controllers;
 public sealed class ContactsController(ContactsDbContext db, IMapper mapper) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(int? groupId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(int? groupId, string? sort, CancellationToken cancellationToken)
     {
         IQueryable<Contact> query = db.Contacts.AsNoTracking();
         if (groupId.HasValue)
@@ -21,11 +22,15 @@ public sealed class ContactsController(ContactsDbContext db, IMapper mapper) : C
             query = query.Where(contact => contact.GroupId == groupId);
         }
 
+        var descending = string.Equals(sort, "desc", StringComparison.OrdinalIgnoreCase);
+        var order = descending
+            ? $"{nameof(Contact.Name)} descending, {nameof(Contact.Id)}"
+            : $"{nameof(Contact.Name)}, {nameof(Contact.Id)}";
         var groups = await GetGroupsAsync(cancellationToken);
-        var contacts = await query.OrderBy(contact => contact.Name).ThenBy(contact => contact.Id)
+        var contacts = await query.OrderBy(order)
             .ProjectTo<ContactRow>(mapper.ConfigurationProvider)
             .ToListAsync(cancellationToken);
-        return View(new ContactList(contacts, groups, groupId));
+        return View(new ContactList(contacts, groups, groupId, descending ? "desc" : "asc"));
     }
 
     [HttpGet, Authorize(Roles = RoleSetup.User)]
