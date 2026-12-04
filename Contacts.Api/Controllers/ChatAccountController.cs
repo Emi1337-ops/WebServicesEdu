@@ -1,6 +1,8 @@
 using Contacts.Api.Contracts;
 using Contacts.Api.Data;
+using Contacts.Api.Jobs;
 using Contacts.Api.Security;
+using Hangfire;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -14,7 +16,9 @@ namespace Contacts.Api.Controllers;
 public sealed class ChatAccountController(
     DirectoryDbContext db,
     UserManager<IdentityUser> users,
-    SignInManager<IdentityUser> signIn) : ControllerBase
+    SignInManager<IdentityUser> signIn,
+    IBackgroundJobClient jobs,
+    ILogger<ChatAccountController> logger) : ControllerBase
 {
     [HttpGet]
     public ChatSession Session([FromServices] IAntiforgery antiforgery)
@@ -44,6 +48,15 @@ public sealed class ChatAccountController(
         }
 
         await transaction.CommitAsync(cancellationToken);
+        try
+        {
+            jobs.Enqueue<WelcomeEmail>(job => job.SendAsync(account.Id, CancellationToken.None));
+        }
+        catch (BackgroundJobClientException error)
+        {
+            logger.LogError(error, "Could not queue the welcome email for chat account {UserId}.", account.Id);
+        }
+
         await signIn.SignInAsync(account, isPersistent: false);
         return NoContent();
     }

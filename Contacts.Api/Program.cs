@@ -1,5 +1,6 @@
 using Contacts.Api.Chat;
 using Contacts.Api.Data;
+using Contacts.Api.Jobs;
 using Contacts.Api.Security;
 using Hangfire;
 using Hangfire.Storage.SQLite;
@@ -30,6 +31,7 @@ Directory.CreateDirectory(Path.GetDirectoryName(jobsDatabase)!);
 builder.Services.AddHangfire(configuration => configuration.UseSimpleAssemblyNameTypeSerializer()
     .UseRecommendedSerializerSettings().UseSQLiteStorage(jobsDatabase));
 builder.Services.AddHangfireServer();
+builder.Services.Configure<WelcomeEmailOptions>(builder.Configuration.GetSection("Email"));
 
 var app = builder.Build();
 
