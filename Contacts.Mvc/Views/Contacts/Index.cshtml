@@ -16,6 +16,11 @@
     <select id="groupId" name="groupId" asp-for="GroupId" asp-items="@(new SelectList(Model.Groups, "Id", "Name"))">
         <option value="">Все группы</option>
     </select>
+    <label for="sort">Имя</label>
+    <select id="sort" name="sort">
+        <option value="asc" selected="@(Model.Sort == "asc")">По возрастанию</option>
+        <option value="desc" selected="@(Model.Sort == "desc")">По убыванию</option>
+    </select>
     <button type="submit">Показать</button>
 </form>
 @if (Model.Contacts.Count == 0)
