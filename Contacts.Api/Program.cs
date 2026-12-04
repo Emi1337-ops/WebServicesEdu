@@ -54,6 +54,11 @@ if (app.Environment.IsDevelopment())
 {
     app.UseHangfireDashboard();
 }
+
+app.Services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<PurgeChatMessages>(
+    PurgeChatMessages.Id, job => job.ExecuteAsync(CancellationToken.None), "0 */12 * * *",
+    new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+
 app.MapControllers();
 app.MapHub<ChatHub>("/hubs/chat");
 
